@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diario de Estudio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="encabezado">
+      <div class="encabezado-superior">
+        <p class="etiqueta">Tu espacio de aprendizaje</p>
+        <button type="button" id="boton-tema" class="boton-secundario boton-tema" aria-pressed="false">Modo oscuro</button>
+      </div>
+      <h1>Diario de Estudio</h1>
+      <p class="subtitulo">Registra tus sesiones y mantén tu racha viva.</p>
+    </header>
+
+    <main class="contenido">
+      <section class="tarjeta tarjeta-racha" aria-labelledby="titulo-racha">
+        <p class="racha-etiqueta" id="titulo-racha">Racha actual</p>
+        <div class="racha-valor">
+          <span class="racha-fuego" aria-hidden="true">🔥</span>
+          <span id="racha-numero" class="racha-numero">0</span>
+        </div>
+        <p id="racha-texto" class="racha-texto">Días seguidos</p>
+        <p class="racha-mejor">
+          Mejor racha: <span id="mejor-racha-numero" class="racha-mejor-numero">0</span> <span id="mejor-racha-texto">días</span>
+        </p>
+        <p class="racha-mejor racha-semana">
+          Esta semana: <span id="semana-minutos" class="racha-mejor-numero">0</span> <span id="semana-minutos-texto">minutos</span>
+        </p>
+      </section>
+
+      <section class="tarjeta" aria-labelledby="titulo-formulario">
+        <h2 id="titulo-formulario">Registrar sesión</h2>
+        <form id="formulario-sesion" class="formulario" novalidate>
+          <div class="campo">
+            <label for="fecha">Fecha</label>
+            <input type="date" id="fecha" name="fecha" required>
+          </div>
+
+          <div class="campo">
+            <span class="etiqueta-campo">Asignatura</span>
+            <p class="ayuda-campo">Elige una asignatura para esta sesión.</p>
+            <div id="botones-asignaturas" class="botones-asignaturas" aria-label="Asignaturas para elegir"></div>
+            <div id="contenedor-otros" class="contenedor-otros oculto">
+              <label for="select-otros" class="label-secundario">Otros</label>
+              <select id="select-otros" class="campo-select">
+                <option value="">Elige otra asignatura</option>
+              </select>
+            </div>
+            <p class="asignatura-seleccionada">Seleccionada: <strong id="tema-seleccionado">Ninguna</strong></p>
+            <input type="hidden" id="tema" name="tema" value="">
+          </div>
+
+          <div class="campo">
+            <label for="minutos">Minutos</label>
+            <input type="number" id="minutos" name="minutos" min="1" step="1" placeholder="Ej. 30" required>
+          </div>
+
+          <p id="mensaje-formulario" class="mensaje-formulario" role="status" aria-live="polite"></p>
+
+          <button type="submit" class="boton">Guardar sesión</button>
+        </form>
+      </section>
+
+      <section class="tarjeta" aria-labelledby="titulo-asignaturas">
+        <div class="lista-cabecera">
+          <h2 id="titulo-asignaturas">Mis asignaturas</h2>
+          <span id="contador-asignaturas" class="contador">0 asignaturas</span>
+        </div>
+        <p class="ayuda-campo ayuda-asignaturas">Añade las asignaturas que quieras. Las primeras 20 aparecen como botón y el resto en “Otros”.</p>
+        <div class="fila-anadir">
+          <label for="nueva-asignatura" class="sr-only">Nueva asignatura</label>
+          <input type="text" id="nueva-asignatura" class="input-anadir" placeholder="Ej. Programación" maxlength="60">
+          <button type="button" id="boton-anadir-asignatura" class="boton boton-anadir">Añadir</button>
+        </div>
+        <p id="mensaje-asignaturas" class="mensaje-formulario" role="status" aria-live="polite"></p>
+        <ul id="lista-asignaturas" class="lista-asignaturas"></ul>
+      </section>
+
+      <section class="tarjeta" aria-labelledby="titulo-lista">
+        <div class="lista-cabecera">
+          <h2 id="titulo-lista">Mis sesiones</h2>
+          <span id="contador-sesiones" class="contador">0 sesiones</span>
+        </div>
+        <ul id="lista-sesiones" class="lista-sesiones" aria-live="polite"></ul>
+        <p id="estado-vacio" class="estado-vacio">Todavía no hay sesiones. Registra la primera para empezar tu racha.</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
