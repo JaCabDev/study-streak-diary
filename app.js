@@ -30,6 +30,8 @@ const mejorRachaNumero = document.getElementById("mejor-racha-numero");
 const mejorRachaTexto = document.getElementById("mejor-racha-texto");
 const semanaMinutos = document.getElementById("semana-minutos");
 const semanaMinutosTexto = document.getElementById("semana-minutos-texto");
+const mesDias = document.getElementById("mes-dias");
+const mesDiasTexto = document.getElementById("mes-dias-texto");
 const listaSesiones = document.getElementById("lista-sesiones");
 const estadoVacio = document.getElementById("estado-vacio");
 const contadorSesiones = document.getElementById("contador-sesiones");
@@ -364,6 +366,37 @@ function mostrarMinutosSemana(sesiones) {
   }
 }
 
+// Cuenta los días únicos con sesiones desde el día 1 del mes hasta hoy (fecha local)
+function contarDiasEstudiadosEsteMes(sesiones) {
+  const hoy = obtenerFechaLocal();
+  const inicioMes = hoy.slice(0, 7) + "-01";
+  const diasVistos = {};
+
+  for (let i = 0; i < sesiones.length; i++) {
+    const fecha = sesiones[i].fecha;
+
+    // Solo cuentan los días de este mes hasta hoy; las fechas futuras no suman
+    if (!fecha || fecha < inicioMes || fecha > hoy) {
+      continue;
+    }
+
+    diasVistos[fecha] = true;
+  }
+
+  return Object.keys(diasVistos).length;
+}
+
+function mostrarDiasEsteMes(sesiones) {
+  const total = contarDiasEstudiadosEsteMes(sesiones);
+  mesDias.textContent = String(total);
+
+  if (total === 1) {
+    mesDiasTexto.textContent = "día";
+  } else {
+    mesDiasTexto.textContent = "días";
+  }
+}
+
 // ---------------------
 // Asignaturas (UI)
 // ---------------------
@@ -608,6 +641,7 @@ function actualizarPantalla() {
   const sesiones = cargarSesiones();
   mostrarRacha(sesiones);
   mostrarMinutosSemana(sesiones);
+  mostrarDiasEsteMes(sesiones);
   mostrarSesiones(sesiones);
 }
 

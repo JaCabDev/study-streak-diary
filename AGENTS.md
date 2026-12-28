@@ -26,6 +26,7 @@ pero ayer sí, la racha sigue viva y se cuenta desde ayer.
 - Mejor racha = máximo de días consecutivos con al menos 1 sesión conseguido nunca (días únicos, fecha local). Las fechas futuras no cuentan.
 - Varias sesiones el mismo día cuentan como un solo día. Las fechas futuras no suman.
 - Total semanal = suma de minutos de todas las sesiones de lunes a hoy (fecha local); las fechas futuras no suman.
+- Días del mes = días únicos con al menos 1 sesión del día 1 del mes actual a hoy (fecha local); las fechas futuras no cuentan.
 ## Forma de trabajar
 - Haz solo lo que se pide: no añadas funcionalidades por tu cuenta.
 - Cambios pequeños y enfocados; no reescribas lo que ya funciona.

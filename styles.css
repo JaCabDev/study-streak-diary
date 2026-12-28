@@ -184,7 +184,8 @@ body {
   font-weight: 700;
 }
 
-.racha-semana {
+.racha-semana,
+.racha-mes {
   border-top: none;
   padding-top: 0;
   margin-top: 6px;
