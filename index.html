@@ -18,22 +18,25 @@
     </header>
 
     <main class="contenido">
+      <div class="rejilla-principal">
       <section class="tarjeta tarjeta-racha" aria-labelledby="titulo-racha">
         <p class="racha-etiqueta" id="titulo-racha">Racha actual</p>
         <div class="racha-valor">
-          <span class="racha-fuego" aria-hidden="true">🔥</span>
+          <canvas id="llama-racha" class="llama-racha" width="16" height="16" aria-hidden="true"></canvas>
           <span id="racha-numero" class="racha-numero">0</span>
         </div>
         <p id="racha-texto" class="racha-texto">Días seguidos</p>
-        <p class="racha-mejor">
-          Mejor racha: <span id="mejor-racha-numero" class="racha-mejor-numero">0</span> <span id="mejor-racha-texto">días</span>
-        </p>
-        <p class="racha-mejor racha-semana">
-          Esta semana: <span id="semana-minutos" class="racha-mejor-numero">0</span> <span id="semana-minutos-texto">minutos</span>
-        </p>
-        <p class="racha-mejor racha-mes">
-          Este mes: <span id="mes-dias" class="racha-mejor-numero">0</span> <span id="mes-dias-texto">días</span>
-        </p>
+        <div class="racha-estadisticas">
+          <p class="racha-mejor">
+            Mejor racha: <span id="mejor-racha-numero" class="racha-mejor-numero">0</span> <span id="mejor-racha-texto">días</span>
+          </p>
+          <p class="racha-mejor">
+            Esta semana: <span id="semana-minutos" class="racha-mejor-numero">0</span> <span id="semana-minutos-texto">minutos</span>
+          </p>
+          <p class="racha-mejor">
+            Este mes: <span id="mes-dias" class="racha-mejor-numero">0</span> <span id="mes-dias-texto">días</span>
+          </p>
+        </div>
       </section>
 
       <section class="tarjeta" aria-labelledby="titulo-formulario">
@@ -68,6 +71,7 @@
           <button type="submit" class="boton">Guardar sesión</button>
         </form>
       </section>
+      </div>
 
       <section class="tarjeta" aria-labelledby="titulo-asignaturas">
         <div class="lista-cabecera">

@@ -26,6 +26,7 @@ const campoMinutos = document.getElementById("minutos");
 const mensajeFormulario = document.getElementById("mensaje-formulario");
 const rachaNumero = document.getElementById("racha-numero");
 const rachaTexto = document.getElementById("racha-texto");
+const llamaRacha = document.getElementById("llama-racha");
 const mejorRachaNumero = document.getElementById("mejor-racha-numero");
 const mejorRachaTexto = document.getElementById("mejor-racha-texto");
 const semanaMinutos = document.getElementById("semana-minutos");
@@ -700,6 +701,124 @@ function guardarNuevaSesion(evento) {
 }
 
 // ---------------------
+// Llama en pixel art
+// ---------------------
+
+// Cada carácter representa un color; "." deja el píxel vacío
+const COLORES_LLAMA = {
+  "1": "#9a3412", // contorno
+  "2": "#ea580c", // naranja principal
+  "3": "#fb923c", // naranja claro
+  "4": "#fed7aa", // centro luminoso
+};
+
+// Cuatro fotogramas de 16x16: cambia la punta, el centro y las chispas
+const FOTOGRAMAS_LLAMA = [
+  [
+    "................",
+    ".......3........",
+    "......343.......",
+    "......323.......",
+    ".....3223.......",
+    ".....32323......",
+    "....2322323.....",
+    "...2323322323...",
+    "...2233443322...",
+    "..232344443223..",
+    "..223344443322..",
+    ".23223344433223.",
+    ".22322334433222.",
+    ".12232233432221.",
+    "..112222222211..",
+    "....11111111....",
+  ],
+  [
+    "..3.............",
+    "........3.......",
+    ".......343......",
+    ".......323......",
+    "......3223......",
+    ".....32323......",
+    "....2322323.....",
+    "...2323322323...",
+    "...2233443322...",
+    "..232344443223..",
+    "..223344443322..",
+    ".23223344433223.",
+    ".22322334433222.",
+    ".12232233432221.",
+    "..112222222211..",
+    "....11111111....",
+  ],
+  [
+    ".............3..",
+    ".......3........",
+    "......343.......",
+    ".....3323.......",
+    ".....3223.......",
+    ".....32323......",
+    "....2322323.....",
+    "...2323322323...",
+    "...2233443322...",
+    "..232344443223..",
+    "..223344443322..",
+    ".23223344433223.",
+    ".22322334433222.",
+    ".12232233432221.",
+    "..112222222211..",
+    "....11111111....",
+  ],
+  [
+    "..3..........3..",
+    ".......4........",
+    "......343.......",
+    "......323.......",
+    ".....3223.......",
+    ".....32423......",
+    "....2322323.....",
+    "...2323442323...",
+    "...2234443322...",
+    "..232344443223..",
+    "..223444443322..",
+    ".23223344433223.",
+    ".22322344433222.",
+    ".12232233432221.",
+    "..112222222211..",
+    "....11111111....",
+  ],
+];
+
+function dibujarLlama(fotograma) {
+  const contexto = llamaRacha.getContext("2d");
+  contexto.clearRect(0, 0, llamaRacha.width, llamaRacha.height);
+
+  for (let fila = 0; fila < fotograma.length; fila++) {
+    for (let columna = 0; columna < fotograma[fila].length; columna++) {
+      const color = COLORES_LLAMA[fotograma[fila][columna]];
+      if (color) {
+        contexto.fillStyle = color;
+        contexto.fillRect(columna, fila, 1, 1);
+      }
+    }
+  }
+}
+
+function iniciarLlama() {
+  dibujarLlama(FOTOGRAMAS_LLAMA[0]);
+
+  // Si el sistema pide menos movimiento, la llama se queda quieta
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
+
+  let indice = 0;
+  window.setInterval(function () {
+    indice = (indice + 1) % FOTOGRAMAS_LLAMA.length;
+    dibujarLlama(FOTOGRAMAS_LLAMA[indice]);
+  }, 240);
+}
+
+// ---------------------
 // Inicio
 // ---------------------
 
@@ -728,6 +847,7 @@ function iniciar() {
 
   renderizarAsignaturas();
   actualizarPantalla();
+  iniciarLlama();
 }
 
 iniciar();
