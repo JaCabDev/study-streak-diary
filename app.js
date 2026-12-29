@@ -46,6 +46,9 @@ const botonAnadirAsignatura = document.getElementById("boton-anadir-asignatura")
 const mensajeAsignaturas = document.getElementById("mensaje-asignaturas");
 const listaAsignaturas = document.getElementById("lista-asignaturas");
 const contadorAsignaturas = document.getElementById("contador-asignaturas");
+const mapaRejilla = document.getElementById("mapa-rejilla");
+const mapaMeses = document.getElementById("mapa-meses");
+const mapaDetalle = document.getElementById("mapa-detalle");
 
 // ---------------------
 // Utilidades de fechas
@@ -638,11 +641,81 @@ function mostrarSesiones(sesiones) {
   }
 }
 
+// ---------------------
+// Mapa de calor (los cálculos están en heatmap-logic.js)
+// ---------------------
+
+function mostrarDetalleMapa(texto) {
+  mapaDetalle.textContent = texto;
+}
+
+function crearCeldaMapa(dia) {
+  const celda = document.createElement("button");
+  celda.type = "button";
+  celda.className = "mapa-celda nivel-" + dia.level;
+  celda.setAttribute("aria-label", dia.label);
+
+  // Ratón: se muestra al entrar y se oculta al salir
+  celda.addEventListener("pointerenter", function (evento) {
+    if (evento.pointerType === "mouse") {
+      mostrarDetalleMapa(dia.detail);
+    }
+  });
+  celda.addEventListener("pointerleave", function (evento) {
+    if (evento.pointerType === "mouse") {
+      mostrarDetalleMapa("");
+    }
+  });
+
+  // Teclado (foco, Enter, Espacio) y toque: activación explícita
+  celda.addEventListener("focus", function () {
+    mostrarDetalleMapa(dia.detail);
+  });
+  celda.addEventListener("blur", function () {
+    mostrarDetalleMapa("");
+  });
+  celda.addEventListener("click", function () {
+    mostrarDetalleMapa(dia.detail);
+  });
+
+  return celda;
+}
+
+function mostrarMapaCalor(sesiones) {
+  const modelo = HeatmapLogic.buildHeatmapModel(sesiones, obtenerFechaLocal(), HeatmapLogic.WINDOW_DAYS);
+  mapaRejilla.innerHTML = "";
+  mapaMeses.innerHTML = "";
+  mostrarDetalleMapa("");
+
+  for (let s = 0; s < modelo.weeks.length; s++) {
+    const semana = modelo.weeks[s];
+    for (let d = 0; d < 7; d++) {
+      if (semana[d]) {
+        mapaRejilla.appendChild(crearCeldaMapa(semana[d]));
+      } else {
+        // Hueco fuera de la ventana de 84 días: solo ocupa sitio
+        const hueco = document.createElement("span");
+        hueco.className = "mapa-hueco";
+        hueco.setAttribute("aria-hidden", "true");
+        mapaRejilla.appendChild(hueco);
+      }
+    }
+  }
+
+  for (let i = 0; i < modelo.monthLabels.length; i++) {
+    const etiqueta = document.createElement("span");
+    etiqueta.textContent = modelo.monthLabels[i].label;
+    etiqueta.style.gridColumn = String(modelo.monthLabels[i].weekIndex + 1);
+    mapaMeses.appendChild(etiqueta);
+  }
+}
+
 function actualizarPantalla() {
   const sesiones = cargarSesiones();
   mostrarRacha(sesiones);
   mostrarMinutosSemana(sesiones);
   mostrarDiasEsteMes(sesiones);
+  mostrarMapaCalor(sesiones);
   mostrarSesiones(sesiones);
 }
 

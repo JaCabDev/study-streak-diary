@@ -25,6 +25,14 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Comandos en `.opencode/commands/` solo se cargan si la ubicación de la sesión es esta carpeta; `cd` en chat no mueve la sesión. Skills en `.agents/skills/` sí se cargan; `description` del frontmatter en **una sola línea**.
 - Node en `C:\Program Files\nodejs`; en PowerShell usar `& "C:\Program Files\nodejs\npx.cmd"` o ajustar `ExecutionPolicy`.
 
+## Spec-Driven Development (rama `Spec-Diven-Development`)
+- `docs/constitution.md`: principios innegociables (lógica pura con "hoy" como parámetro, tests `node --test`, código en inglés).
+- Spec 001 (mapa de calor) **implementada**: `spec.md`, `plan.md`, `tasks.md` (T01–T21 hechas). Sección "Actividad reciente" tras racha/formulario.
+- Lógica pura en `heatmap-logic.js` (global `HeatmapLogic` + `module.exports` condicional); UI en `app.js` (`mostrarMapaCalor`, llamada desde `actualizarPantalla`). 19 tests en `tests/heatmap.test.js`, verdes.
+- Mapa: 84 días exactos en grilla tipo GitHub (filas L–D, 12–13 columnas; "opción B" frente a 84 columnas sueltas), niveles 0/1–29/30–59/60–119/120+. Minutos como texto de solo dígitos ("30") se aceptan como válidos.
+- Detalle: ratón (entrar/salir), foco/teclado y clic/toque; se muestra en un `aria-live` bajo el mapa, no como tooltip flotante.
+- Para probar en DevTools sin perder datos: copiar `diarioEstudioSesiones` a una clave temporal y restaurarla al acabar.
+
 ## Pendientes / a vigilar
 - **Bug detectado (revisar antes de tocar racha):** `calcularRacha()` no filtra fechas futuras al construir `fechasUnicas`; si existe una sesión futura, `fechasUnicas[0]` será futura y la racha actual devuelve 0. `calcularMejorRacha()` sí filtra futuras. Corregir alineando `calcularRacha()` con la regla "fechas futuras no cuentan".
 - Confirmar/ajustar nombre exacto de "Empresa e iniciativa emprendedora" si hace falta.
