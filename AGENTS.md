@@ -38,7 +38,9 @@ pero ayer sí, la racha sigue viva y se cuenta desde ayer.
 - ✅ Siempre: actualizar `MEMORY.md` al terminar cada tarea. 
 
 ## Verificación
-- No hay tests ni lint. Probar abriendo `index.html` en el navegador.
+- No hay tests automáticos. Después de cada cambio, verifica con el MCP de Chrome
+DevTools: abre `index.html`, prueba la funcionalidad, revisa la consola y comprueba la
+vista móvil. 
 - Para empezar de cero: DevTools → Application → Local Storage → borrar la clave
 `diarioEstudioSesiones`.
 ## Memoria
