@@ -73,6 +73,34 @@
       </section>
       </div>
 
+      <section class="tarjeta" aria-labelledby="titulo-actividad">
+        <h2 id="titulo-actividad">Actividad reciente</h2>
+        <div class="mapa-scroll">
+          <div class="mapa-calor">
+            <div id="mapa-meses" class="mapa-meses" aria-hidden="true"></div>
+            <div class="mapa-cuerpo">
+              <div class="mapa-dias-semana" aria-hidden="true">
+                <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+              </div>
+              <div id="mapa-rejilla" class="mapa-rejilla" role="group" aria-label="Minutos estudiados en los últimos 84 días"></div>
+            </div>
+          </div>
+        </div>
+        <div class="mapa-pie">
+          <p id="mapa-detalle" class="mapa-detalle" aria-live="polite"></p>
+          <div class="mapa-leyenda">
+            <span>Menos</span>
+            <span class="mapa-celda nivel-0" title="Sin estudio"></span>
+            <span class="mapa-celda nivel-1" title="1–29 min"></span>
+            <span class="mapa-celda nivel-2" title="30–59 min"></span>
+            <span class="mapa-celda nivel-3" title="60–119 min"></span>
+            <span class="mapa-celda nivel-4" title="120 min o más"></span>
+            <span>Más</span>
+            <span class="sr-only">Escala: sin estudio, 1 a 29 min, 30 a 59 min, 60 a 119 min, 120 min o más.</span>
+          </div>
+        </div>
+      </section>
+
       <section class="tarjeta" aria-labelledby="titulo-asignaturas">
         <div class="lista-cabecera">
           <h2 id="titulo-asignaturas">Mis asignaturas</h2>
@@ -99,6 +127,7 @@
     </main>
   </div>
 
+  <script src="heatmap-logic.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

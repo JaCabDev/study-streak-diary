@@ -543,6 +543,133 @@ body {
   display: none !important;
 }
 
+/* ---------------------
+   Mapa de calor (Actividad reciente)
+   --------------------- */
+:root {
+  --celda: 14px;
+  --hueco: 3px;
+  --nivel-0: #edf0f3;
+  --nivel-1: #c7d2fe;
+  --nivel-2: #818cf8;
+  --nivel-3: #4f46e5;
+  --nivel-4: #312e81;
+}
+
+body.modo-oscuro {
+  --nivel-0: #2b3646;
+  --nivel-1: #3730a3;
+  --nivel-2: #4f46e5;
+  --nivel-3: #818cf8;
+  --nivel-4: #c7d2fe;
+}
+
+/* Si no cabe, el mapa se desplaza en horizontal sin desbordar la página */
+.mapa-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 4px 2px 6px;
+}
+
+.mapa-calor {
+  display: inline-block;
+}
+
+.mapa-meses {
+  display: grid;
+  grid-auto-columns: var(--celda);
+  column-gap: var(--hueco);
+  margin-left: calc(var(--celda) + 6px);
+  margin-bottom: 4px;
+  height: 1rem;
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+}
+
+.mapa-meses span {
+  grid-row: 1;
+  white-space: nowrap;
+}
+
+.mapa-cuerpo {
+  display: flex;
+  gap: 6px;
+}
+
+.mapa-dias-semana {
+  display: grid;
+  grid-template-rows: repeat(7, var(--celda));
+  row-gap: var(--hueco);
+  width: var(--celda);
+  font-size: 0.7rem;
+  line-height: var(--celda);
+  text-align: center;
+  color: var(--texto-suave);
+}
+
+.mapa-rejilla {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, var(--celda));
+  grid-auto-columns: var(--celda);
+  gap: var(--hueco);
+}
+
+.mapa-celda {
+  display: inline-block;
+  width: var(--celda);
+  height: var(--celda);
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 3px;
+  background: var(--nivel-0);
+  cursor: pointer;
+}
+
+.mapa-celda:focus-visible {
+  outline: 2px solid var(--racha-numero);
+  outline-offset: 1px;
+}
+
+.mapa-hueco {
+  width: var(--celda);
+  height: var(--celda);
+}
+
+.nivel-0 { background: var(--nivel-0); }
+.nivel-1 { background: var(--nivel-1); }
+.nivel-2 { background: var(--nivel-2); }
+.nivel-3 { background: var(--nivel-3); }
+.nivel-4 { background: var(--nivel-4); }
+
+.mapa-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 8px;
+}
+
+.mapa-detalle {
+  min-height: 1.4em;
+  margin: 0;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.mapa-leyenda {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.mapa-leyenda .mapa-celda {
+  cursor: default;
+}
+
 /* Pantallas medianas: racha y formulario en dos columnas */
 @media (min-width: 780px) {
   .rejilla-principal {
