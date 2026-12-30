@@ -77,29 +77,29 @@ body {
 /* Encabezado */
 .encabezado {
   text-align: left;
-  border-bottom: 1px solid var(--borde);
-  padding-bottom: 22px;
-  margin-bottom: 28px;
+  padding-bottom: 12px;
 }
 
+/* Título y botón de tema siempre en una sola línea */
 .encabezado-superior {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
 }
 
-.etiqueta {
-  margin: 0;
-  padding: 5px 10px;
-  background: var(--etiqueta-fondo);
-  color: var(--primario);
-  border-radius: 6px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+.encabezado-superior h1 {
+  min-width: 0;
+}
+
+.boton-tema {
+  flex-shrink: 0;
+}
+
+/* Pantalla ancha: solo el texto de siempre. En el móvil se cambia (RF-4.3) */
+.boton-tema .tema-icono,
+.boton-tema .tema-nombre-movil {
+  display: none;
 }
 
 .encabezado h1,
@@ -116,16 +116,65 @@ body {
   letter-spacing: -0.02em;
 }
 
-.subtitulo {
-  margin: 8px 0 0;
+/* Un panel oculto nunca se ve, aunque una clase le dé otro display */
+[hidden] {
+  display: none !important;
+}
+
+/* Barra de pestañas: debajo del encabezado y fija arriba al desplazar */
+.barra-pestanas {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  margin-bottom: 20px;
+  background: var(--fondo);
+  border-bottom: 1px solid var(--borde);
+}
+
+.pestana {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 4px;
+  background: none;
+  border: none;
+  /* Subrayado: la pestaña activa no se distingue solo por el color */
+  border-bottom: 3px solid transparent;
   color: var(--texto-suave);
-  font-size: 1rem;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pestana:hover {
+  color: var(--texto);
+}
+
+.pestana[aria-selected="true"] {
+  color: var(--primario);
+  border-bottom-color: var(--primario);
+}
+
+.pestana:focus-visible {
+  outline: 3px solid var(--racha-numero);
+  outline-offset: -3px;
 }
 
 /* Contenido */
-.contenido {
+.contenido,
+.panel {
   display: grid;
   gap: 20px;
+}
+
+/* Los hijos de una rejilla crecen con su contenido: sin esto, un mapa de calor
+   más ancho que la pantalla ensancharía toda la página en vez de desplazarse
+   solo él dentro de .mapa-scroll (spec 003, RF-6.3) */
+.panel,
+.panel > .tarjeta {
+  min-width: 0;
 }
 
 .rejilla-principal {
@@ -824,7 +873,27 @@ body.modo-oscuro {
   }
 
   .encabezado h1 {
-    font-size: 2rem;
+    font-size: 1.4rem;
+  }
+
+  /* Botón de tema: solo icono y nombre accesible fijo «Modo oscuro» */
+  .boton-tema .tema-texto {
+    display: none;
+  }
+
+  .boton-tema .tema-icono {
+    display: inline;
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+
+  .boton-tema .tema-nombre-movil {
+    display: inline;
+  }
+
+  .pestana {
+    padding: 8px 2px;
+    font-size: 0.8rem;
   }
 
   .tarjeta {
