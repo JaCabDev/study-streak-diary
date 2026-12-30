@@ -65,3 +65,8 @@ La spec se entrega en dos partes (aprobado) para no pasar de 10 tareas por bloqu
 
 - [x] **T19. Cerrar la spec.** Proceso (skill sdd)
   - Hecho cuando: `spec.md` tiene «Estado: implementada» y `MEMORY.md` refleja el estado final en menos de ~50 líneas.
+
+## Cambio posterior — Grupos y dificultad por defecto
+
+- [x] **T20. Valores por defecto de las asignaturas precargadas.** RF-2.6
+  - Hecho cuando: hay tests en verde de `applyDefaultDetails` (rellena grupo y dificultad que falten, no toca lo guardado, ni un grupo vacío, ni asignaturas sin valor por defecto, no modifica la entrada); `cargarConfiguracion()` la usa; en DevTools una configuración nueva y una antigua sin `detalles` muestran el radar con las 5 familias, y la consola está limpia.

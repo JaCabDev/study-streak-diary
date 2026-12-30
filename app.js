@@ -18,6 +18,21 @@ const ASIGNATURAS_INICIALES = [
   "Proyecto intermodular"
 ];
 
+// Grupo y dificultad por defecto de las asignaturas iniciales.
+// Solo se usan si la asignatura aún no tiene ese dato guardado.
+const DETALLES_INICIALES = {
+  "Programación": { grupo: "Desarrollo", dificultad: "dificil" },
+  "Entornos de desarrollo": { grupo: "Desarrollo", dificultad: "media" },
+  "Lenguajes de marcas": { grupo: "Desarrollo", dificultad: "media" },
+  "Bases de datos": { grupo: "Sistemas y datos", dificultad: "dificil" },
+  "Sistemas informáticos": { grupo: "Sistemas y datos", dificultad: "media" },
+  "Digitalización": { grupo: "Transversales", dificultad: "facil" },
+  "Sostenibilidad": { grupo: "Transversales", dificultad: "facil" },
+  "Empresa e iniciativa emprendedora": { grupo: "Transversales", dificultad: "facil" },
+  "Inglés": { grupo: "Idiomas", dificultad: "media" },
+  "Proyecto intermodular": { grupo: "Proyecto", dificultad: "dificil" }
+};
+
 // Referencias a elementos de la página
 const formulario = document.getElementById("formulario-sesion");
 const campoFecha = document.getElementById("fecha");
@@ -149,7 +164,7 @@ function cargarConfiguracion() {
 
   if (!datosGuardados) {
     // Primera vez: precargamos las asignaturas iniciales
-    const configuracionInicial = { asignaturas: ASIGNATURAS_INICIALES.slice(), detalles: {} };
+    const configuracionInicial = SkillsLogic.applyDefaultDetails({ asignaturas: ASIGNATURAS_INICIALES.slice(), detalles: {} }, DETALLES_INICIALES);
     guardarConfiguracion(configuracionInicial);
     return configuracionInicial;
   }
@@ -182,13 +197,13 @@ function cargarConfiguracion() {
         }
       }
 
-      return { asignaturas: asignaturasLimpias, detalles: detallesLimpios };
+      return SkillsLogic.applyDefaultDetails({ asignaturas: asignaturasLimpias, detalles: detallesLimpios }, DETALLES_INICIALES);
     }
   } catch (error) {
     // Si hay un error, usamos la configuración inicial
   }
 
-  const configuracionInicial = { asignaturas: ASIGNATURAS_INICIALES.slice(), detalles: {} };
+  const configuracionInicial = SkillsLogic.applyDefaultDetails({ asignaturas: ASIGNATURAS_INICIALES.slice(), detalles: {} }, DETALLES_INICIALES);
   guardarConfiguracion(configuracionInicial);
   return configuracionInicial;
 }

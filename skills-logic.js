@@ -269,7 +269,41 @@ var SkillsLogic = (function () {
     return points;
   }
 
+  // ---------------------
+  // Default details
+  // ---------------------
+
+  // Returns a copy of the configuration where each subject that has default values
+  // gets the group and difficulty it is missing. Values already saved by the user
+  // (even an empty group) are kept as they are.
+  function applyDefaultDetails(config, defaults) {
+    var savedDetails = config.detalles || {};
+    var details = {};
+    for (var name in savedDetails) {
+      details[name] = Object.assign({}, savedDetails[name]);
+    }
+
+    for (var i = 0; i < config.asignaturas.length; i++) {
+      var subject = config.asignaturas[i];
+      var defaultDetail = defaults[subject];
+      if (!defaultDetail) {
+        continue;
+      }
+      var detail = details[subject] || {};
+      if (detail.grupo === undefined) {
+        detail.grupo = defaultDetail.grupo;
+      }
+      if (detail.dificultad === undefined) {
+        detail.dificultad = defaultDetail.dificultad;
+      }
+      details[subject] = detail;
+    }
+
+    return { asignaturas: config.asignaturas.slice(), detalles: details };
+  }
+
   return {
+    applyDefaultDetails: applyDefaultDetails,
     getRadarScale: getRadarScale,
     getRadarPoints: getRadarPoints,
     getGroupKey: getGroupKey,
