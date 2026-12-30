@@ -1,26 +1,26 @@
 ﻿/* Base: se conserva la paleta original (índigo y naranja) */
 :root {
-  --fondo: #f6f7fb;
-  --fondo-gradiente: #eef2ff;
-  --superficie: #ffffff;
-  --superficie-suave: #f9fafb;
-  --texto: #1f2937;
-  --texto-suave: #6b7280;
-  --primario: #4f46e5;
-  --primario-oscuro: #4338ca;
+  --fondo: #eaf3fc;
+  --fondo-gradiente: #d6e8f9;
+  --superficie: #f6faff;
+  --superficie-suave: #edf4fc;
+  --texto: #1c2b3d;
+  --texto-suave: #4f6378;
+  --primario: #2f6fb5;
+  --primario-oscuro: #245a94;
   --primario-texto: #ffffff;
-  --primario-suave: #eef2ff;
-  --borde: #e5e7eb;
-  --borde-suave: #edf0f3;
-  --input-fondo: #ffffff;
-  --input-borde: #d1d5db;
+  --primario-suave: #dcebfa;
+  --borde: #cadcf0;
+  --borde-suave: #dce8f5;
+  --input-fondo: #fbfdff;
+  --input-borde: #a7c1dd;
   --exito: #166534;
   --error: #b91c1c;
   --racha-fondo: #fff7ed;
   --racha-borde: #fed7aa;
   --racha-texto: #9a3412;
   --racha-numero: #ea580c;
-  --etiqueta-fondo: #e0e7ff;
+  --etiqueta-fondo: #d6e7f8;
   --peligro: #dc2626;
   --peligro-fondo: #fef2f2;
   --radio: 8px;
@@ -737,11 +737,11 @@ body {
 :root {
   --celda: 14px;
   --hueco: 3px;
-  --nivel-0: #edf0f3;
-  --nivel-1: #c7d2fe;
-  --nivel-2: #818cf8;
-  --nivel-3: #4f46e5;
-  --nivel-4: #312e81;
+  --nivel-0: #dde8f3;
+  --nivel-1: #b3d3f2;
+  --nivel-2: #7cb0e4;
+  --nivel-3: #3f84ca;
+  --nivel-4: #1d5590;
 }
 
 body.modo-oscuro {
@@ -759,8 +759,26 @@ body.modo-oscuro {
   padding: 4px 2px 6px;
 }
 
+/* Centrado si sobra espacio. Con margin auto, si el mapa no cabe el margen
+   queda en 0 y se desplaza desde el principio (no se corta la izquierda) */
 .mapa-calor {
-  display: inline-block;
+  width: max-content;
+  margin-inline: auto;
+}
+
+/* Las celdas crecen hasta llenar el ancho de la tarjeta: se reparte el ancho
+   entre las semanas (--semanas, lo pone app.js) más la columna de días (L–D).
+   Nunca menos de 14 px (si no cabe, se desplaza solo el mapa) ni más de 36 px
+   (para que en escritorio no salgan cuadrados gigantes). Si el navegador no
+   entiende "cqw", se queda el tamaño fijo de 14 px de :root. */
+@supports (container-type: inline-size) {
+  .mapa-scroll {
+    container-type: inline-size;
+  }
+
+  .mapa-calor {
+    --celda: clamp(14px, calc((100cqw - 6px - (var(--semanas, 13) - 1) * var(--hueco)) / (var(--semanas, 13) + 1)), 36px);
+  }
 }
 
 .mapa-meses {
@@ -776,6 +794,7 @@ body.modo-oscuro {
 
 .mapa-meses span {
   grid-row: 1;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -812,6 +831,15 @@ body.modo-oscuro {
   border-radius: 3px;
   background: var(--nivel-0);
   cursor: pointer;
+}
+
+/* Meses pares: borde más marcado (el fondo sigue siendo el nivel de minutos) */
+.mapa-celda.mes-alterno {
+  border-color: #5b8fc7;
+}
+
+body.modo-oscuro .mapa-celda.mes-alterno {
+  border-color: #8fa3c0;
 }
 
 .mapa-celda:focus-visible {

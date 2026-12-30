@@ -15,9 +15,9 @@ test("skills-logic se puede cargar en Node", () => {
 });
 
 // T3 — RF-3.7 y definición de sesión válida
-test("isValidSession: fecha real no futura y minutos enteros >= 0", () => {
+test("isValidSession: fecha real no futura y minutos enteros >= 1", () => {
   assert.equal(S.isValidSession(session("2026-12-30", 30), TODAY), true);
-  assert.equal(S.isValidSession(session("2026-12-01", 0), TODAY), true);
+  assert.equal(S.isValidSession(session("2026-12-01", 0), TODAY), false);
   assert.equal(S.isValidSession(session("2026-12-31", 30), TODAY), false); // futura
   assert.equal(S.isValidSession(session("2026-02-30", 30), TODAY), false); // no existe
   assert.equal(S.isValidSession(session("", 30), TODAY), false);
@@ -54,6 +54,16 @@ test("buildStreakByDay ignora sesiones futuras e inválidas", () => {
     session("2026-02-30", 30)     // fecha inexistente
   ], TODAY);
   assert.deepEqual(streaks, { "2026-12-29": 1 });
+});
+
+// Spec 004 — RF-5.4: un día con solo sesiones de 0 minutos corta la racha de la XP
+test("buildStreakByDay: un día con solo una sesión de 0 min no cuenta y corta la racha", () => {
+  const streaks = S.buildStreakByDay([
+    session("2026-12-28", 30),
+    session("2026-12-29", 0),
+    session("2026-12-30", 30)
+  ], TODAY);
+  assert.equal(streaks["2026-12-30"], 1);
 });
 
 test("buildStreakByDay cruza el cambio de año y acepta cualquier orden", () => {

@@ -1,5 +1,5 @@
 # Spec 003 — Pestañas
-Estado: aprobada
+Estado: implementada
 
 ## Contexto y objetivo
 La página del Diario de Estudio ha crecido (racha, registro, mapa de calor, habilidades, asignaturas e historial) y en el móvil obliga a desplazarse mucho para llegar a cada parte. Se quiere organizar el contenido en pestañas para que solo se vea la parte que el estudiante necesita en cada momento, y compactar el encabezado para que ocupe menos.

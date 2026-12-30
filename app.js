@@ -84,16 +84,6 @@ function obtenerFechaLocal(fecha) {
   return anio + "-" + mes + "-" + dia;
 }
 
-// Suma (o resta) días a una fecha YYYY-MM-DD usando la hora local
-function sumarDias(fechaTexto, dias) {
-  const partes = fechaTexto.split("-");
-  const anio = Number(partes[0]);
-  const mes = Number(partes[1]);
-  const dia = Number(partes[2]);
-  const fecha = new Date(anio, mes - 1, dia + dias);
-  return obtenerFechaLocal(fecha);
-}
-
 // Convierte YYYY-MM-DD a un formato fácil de leer en español
 function formatearFecha(fechaTexto) {
   const partes = fechaTexto.split("-");
@@ -275,107 +265,10 @@ function cambiarTema() {
 // Rachas
 // ---------------------
 
-function calcularRacha(sesiones) {
-  if (sesiones.length === 0) {
-    return 0;
-  }
-
-  const hoy = obtenerFechaLocal();
-
-  // Nos quedamos con los días únicos que tienen al menos una sesión.
-  // Las fechas futuras no cuentan (las fechas "AAAA-MM-DD" se comparan bien como texto).
-  const fechasUnicas = [];
-  const fechasVistas = {};
-
-  for (let i = 0; i < sesiones.length; i++) {
-    const fecha = sesiones[i].fecha;
-    if (fecha && fecha <= hoy && !fechasVistas[fecha]) {
-      fechasVistas[fecha] = true;
-      fechasUnicas.push(fecha);
-    }
-  }
-
-  // Ordenamos de más reciente a más antigua
-  fechasUnicas.sort().reverse();
-
-  const ayer = sumarDias(hoy, -1);
-  let fechaInicio = "";
-
-  // La racha termina hoy; si hoy no hay sesión pero ayer sí, sigue viva
-  if (fechasUnicas[0] === hoy) {
-    fechaInicio = hoy;
-  } else if (fechasUnicas[0] === ayer) {
-    fechaInicio = ayer;
-  } else {
-    return 0;
-  }
-
-  // Contamos días consecutivos hacia atrás desde la fecha de inicio
-  let racha = 0;
-  let fechaActual = fechaInicio;
-
-  while (fechasVistas[fechaActual]) {
-    racha++;
-    fechaActual = sumarDias(fechaActual, -1);
-  }
-
-  return racha;
-}
-
-// Calcula la mejor racha conseguida nunca (días consecutivos con sesión)
-function calcularMejorRacha(sesiones) {
-  if (sesiones.length === 0) {
-    return 0;
-  }
-
-  const hoy = obtenerFechaLocal();
-
-  // Nos quedamos con los días únicos válidos (locales y no futuros)
-  const fechasVistas = {};
-  const fechasUnicas = [];
-
-  for (let i = 0; i < sesiones.length; i++) {
-    const fecha = sesiones[i].fecha;
-    if (!fecha || fechasVistas[fecha]) {
-      continue;
-    }
-    // Las fechas futuras no cuentan para la racha
-    if (fecha > hoy) {
-      continue;
-    }
-    fechasVistas[fecha] = true;
-    fechasUnicas.push(fecha);
-  }
-
-  if (fechasUnicas.length === 0) {
-    return 0;
-  }
-
-  // Ordenamos de más antigua a más reciente para recorrer los tramos
-  fechasUnicas.sort();
-
-  let mejorRacha = 1;
-  let rachaActual = 1;
-
-  for (let i = 1; i < fechasUnicas.length; i++) {
-    const fechaAnterior = fechasUnicas[i - 1];
-    const fechaEsperada = sumarDias(fechaAnterior, 1);
-
-    if (fechasUnicas[i] === fechaEsperada) {
-      rachaActual++;
-      if (rachaActual > mejorRacha) {
-        mejorRacha = rachaActual;
-      }
-    } else {
-      rachaActual = 1;
-    }
-  }
-
-  return mejorRacha;
-}
-
+// Los cálculos están en streak-logic.js (lógica pura con "hoy" como dato, spec 004)
 function mostrarRacha(sesiones) {
-  const racha = calcularRacha(sesiones);
+  const hoy = obtenerFechaLocal();
+  const racha = StreakLogic.getCurrentStreak(sesiones, hoy);
   rachaNumero.textContent = String(racha);
 
   if (racha === 1) {
@@ -384,7 +277,7 @@ function mostrarRacha(sesiones) {
     rachaTexto.textContent = "Días seguidos";
   }
 
-  const mejorRacha = calcularMejorRacha(sesiones);
+  const mejorRacha = StreakLogic.getBestStreak(sesiones, hoy);
   mejorRachaNumero.textContent = String(mejorRacha);
 
   if (mejorRacha === 1) {
@@ -394,36 +287,8 @@ function mostrarRacha(sesiones) {
   }
 }
 
-// Suma los minutos de las sesiones de esta semana (lunes a hoy, fecha local)
-function calcularMinutosSemana(sesiones) {
-  const hoy = obtenerFechaLocal();
-  const partes = hoy.split("-");
-  // getDay(): 0 = domingo, 1 = lunes... Lo adaptamos para que lunes sea 0
-  const diaSemana = (new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2])).getDay() + 6) % 7;
-  const inicioSemana = sumarDias(hoy, -diaSemana);
-
-  let total = 0;
-
-  for (let i = 0; i < sesiones.length; i++) {
-    const sesion = sesiones[i];
-    const fecha = sesion.fecha;
-
-    // Solo cuentan las sesiones de esta semana; las fechas futuras no suman
-    if (!fecha || fecha < inicioSemana || fecha > hoy) {
-      continue;
-    }
-
-    const minutos = Number(sesion.minutos);
-    if (Number.isInteger(minutos) && minutos > 0) {
-      total += minutos;
-    }
-  }
-
-  return total;
-}
-
 function mostrarMinutosSemana(sesiones) {
-  const total = calcularMinutosSemana(sesiones);
+  const total = StreakLogic.getWeekMinutes(sesiones, obtenerFechaLocal());
   semanaMinutos.textContent = String(total);
 
   if (total === 1) {
@@ -433,28 +298,8 @@ function mostrarMinutosSemana(sesiones) {
   }
 }
 
-// Cuenta los días únicos con sesiones desde el día 1 del mes hasta hoy (fecha local)
-function contarDiasEstudiadosEsteMes(sesiones) {
-  const hoy = obtenerFechaLocal();
-  const inicioMes = hoy.slice(0, 7) + "-01";
-  const diasVistos = {};
-
-  for (let i = 0; i < sesiones.length; i++) {
-    const fecha = sesiones[i].fecha;
-
-    // Solo cuentan los días de este mes hasta hoy; las fechas futuras no suman
-    if (!fecha || fecha < inicioMes || fecha > hoy) {
-      continue;
-    }
-
-    diasVistos[fecha] = true;
-  }
-
-  return Object.keys(diasVistos).length;
-}
-
 function mostrarDiasEsteMes(sesiones) {
-  const total = contarDiasEstudiadosEsteMes(sesiones);
+  const total = StreakLogic.getMonthStudyDays(sesiones, obtenerFechaLocal());
   mesDias.textContent = String(total);
 
   if (total === 1) {
@@ -710,27 +555,9 @@ function quitarAsignatura(nombre) {
 // Sesiones (UI)
 // ---------------------
 
-function ordenarSesiones(sesiones) {
-  const copia = sesiones.slice();
-
-  copia.sort(function (a, b) {
-    // Primero comparamos la fecha (más reciente primero)
-    if (a.fecha > b.fecha) {
-      return -1;
-    }
-    if (a.fecha < b.fecha) {
-      return 1;
-    }
-
-    // Si la fecha es igual, mostramos antes la que se guardó más tarde
-    return (b.id || 0) - (a.id || 0);
-  });
-
-  return copia;
-}
-
 function mostrarSesiones(sesiones) {
-  const sesionesOrdenadas = ordenarSesiones(sesiones);
+  // Solo las sesiones válidas, ya ordenadas (RF-8); el contador cuenta solo estas
+  const sesionesOrdenadas = StreakLogic.getHistorySessions(sesiones, obtenerFechaLocal());
   listaSesiones.innerHTML = "";
 
   // Actualizamos el contador
@@ -792,6 +619,12 @@ function crearCeldaMapa(dia) {
   celda.className = "mapa-celda nivel-" + dia.level;
   celda.setAttribute("aria-label", dia.label);
 
+  // Meses pares con otro borde, para ver dónde empieza y acaba cada mes
+  // (el mes sale del texto "AAAA-MM-DD", sin new Date)
+  if (Number(dia.date.slice(5, 7)) % 2 === 0) {
+    celda.classList.add("mes-alterno");
+  }
+
   // Ratón: se muestra al entrar y se oculta al salir
   celda.addEventListener("pointerenter", function (evento) {
     if (evento.pointerType === "mouse") {
@@ -823,6 +656,8 @@ function mostrarMapaCalor(sesiones) {
   mapaRejilla.innerHTML = "";
   mapaMeses.innerHTML = "";
   mostrarDetalleMapa("");
+  // El CSS reparte el ancho de la tarjeta entre estas semanas (celdas que llenan el ancho)
+  mapaRejilla.closest(".mapa-calor").style.setProperty("--semanas", modelo.weeks.length);
 
   for (let s = 0; s < modelo.weeks.length; s++) {
     const semana = modelo.weeks[s];
