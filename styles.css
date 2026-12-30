@@ -403,6 +403,12 @@ body {
   white-space: nowrap;
 }
 
+/* Selector de dificultad: solo ocupa lo que necesita su texto */
+.select-dificultad {
+  width: auto;
+  flex: 0 0 auto;
+}
+
 .lista-asignaturas {
   list-style: none;
   margin: 16px 0 0;
@@ -425,6 +431,56 @@ body {
 .asignatura-nombre {
   min-width: 0;
   word-wrap: break-word;
+}
+
+/* Dificultad + Quitar, a la derecha de cada asignatura */
+.asignatura-controles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.select-dificultad-item {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  font-size: 0.9rem;
+}
+
+.input-grupo {
+  width: 9rem;
+  padding: 6px 10px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: var(--texto);
+  background: var(--input-fondo);
+  border: 1px solid var(--input-borde);
+  border-radius: 6px;
+}
+
+.input-grupo:focus-visible {
+  outline: 2px solid var(--primario);
+  outline-offset: 1px;
+}
+
+/* En pantallas estrechas, los controles bajan debajo del nombre */
+@media (max-width: 600px) {
+  .asignatura-item {
+    flex-wrap: wrap;
+  }
+
+  .asignatura-controles {
+    width: 100%;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  /* Ancho 0 + flex 1: ocupa el hueco que quede, sin un mínimo fijo que ensanche la página */
+  .input-grupo {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+  }
 }
 
 .boton-quitar {
@@ -541,6 +597,89 @@ body {
 
 .oculto {
   display: none !important;
+}
+
+/* ---------------------
+   Habilidades
+   --------------------- */
+.lista-habilidades {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.habilidad-item {
+  padding: 10px 12px;
+  background: var(--superficie-suave);
+  border: 1px solid var(--borde-suave);
+  border-radius: 6px;
+}
+
+.habilidad-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.habilidad-nombre {
+  font-weight: 600;
+  min-width: 0;
+  word-wrap: break-word;
+}
+
+.habilidad-datos {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.radar-contenedor {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.radar-habilidades {
+  display: block;
+  max-width: 100%;
+}
+
+.radar-aviso {
+  margin: 12px 0 0;
+  color: var(--texto-suave);
+}
+
+.grupo-item {
+  padding: 12px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+}
+
+.grupo-nombre {
+  font-weight: 700;
+  font-size: 1.05rem;
+  min-width: 0;
+  word-wrap: break-word;
+}
+
+.lista-habilidades-grupo {
+  margin-top: 10px;
+}
+
+.grupo-nota {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.habilidad-barra {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-top: 8px;
+  accent-color: var(--primario);
 }
 
 /* ---------------------

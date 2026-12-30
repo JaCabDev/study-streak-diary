@@ -101,6 +101,16 @@
         </div>
       </section>
 
+      <section class="tarjeta" aria-labelledby="titulo-habilidades">
+        <h2 id="titulo-habilidades">Habilidades</h2>
+        <div id="radar-contenedor" class="radar-contenedor">
+          <canvas id="radar-habilidades" class="radar-habilidades" role="img"></canvas>
+        </div>
+        <p id="radar-aviso" class="radar-aviso oculto">Crea al menos 3 grupos en “Mis asignaturas” para ver el radar</p>
+        <ul id="lista-habilidades" class="lista-habilidades"></ul>
+        <p id="habilidades-vacio" class="estado-vacio oculto">Añade asignaturas para empezar.</p>
+      </section>
+
       <section class="tarjeta" aria-labelledby="titulo-asignaturas">
         <div class="lista-cabecera">
           <h2 id="titulo-asignaturas">Mis asignaturas</h2>
@@ -110,6 +120,13 @@
         <div class="fila-anadir">
           <label for="nueva-asignatura" class="sr-only">Nueva asignatura</label>
           <input type="text" id="nueva-asignatura" class="input-anadir" placeholder="Ej. Programación" maxlength="60">
+          <label for="nueva-dificultad" class="sr-only">Dificultad de la nueva asignatura</label>
+          <select id="nueva-dificultad" class="campo-select select-dificultad">
+            <option value="">Elige dificultad</option>
+            <option value="facil">🟢 Fácil</option>
+            <option value="media">🟡 Media</option>
+            <option value="dificil">🔴 Difícil</option>
+          </select>
           <button type="button" id="boton-anadir-asignatura" class="boton boton-anadir">Añadir</button>
         </div>
         <p id="mensaje-asignaturas" class="mensaje-formulario" role="status" aria-live="polite"></p>
@@ -128,6 +145,7 @@
   </div>
 
   <script src="heatmap-logic.js"></script>
+  <script src="skills-logic.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

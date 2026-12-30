@@ -31,10 +31,15 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Lógica pura en `heatmap-logic.js` (global `HeatmapLogic` + `module.exports` condicional); UI en `app.js` (`mostrarMapaCalor`, llamada desde `actualizarPantalla`). 19 tests en `tests/heatmap.test.js`, verdes.
 - Mapa: 84 días exactos en grilla tipo GitHub (filas L–D, 12–13 columnas; "opción B" frente a 84 columnas sueltas), niveles 0/1–29/30–59/60–119/120+. Minutos como texto de solo dígitos ("30") se aceptan como válidos.
 - Detalle: ratón (entrar/salir), foco/teclado y clic/toque; se muestra en un `aria-live` bajo el mapa, no como tooltip flotante.
+- Spec 002 (radar de habilidades) **implementada** (T1–T19). Dificultad por asignatura (×1/×1,5/×2, no retroactiva: cada sesión nueva guarda `dificultad`, las antiguas = Media); grupo libre ≤30 caracteres («General» por defecto). Config `{ asignaturas, detalles: { nombre: { dificultad, grupo } } }`. XP = min × dificultad × (1+0,1·racha del día, tope ×2); niveles 30 XP +15/nivel; XP mostrada a la baja. Radar canvas por grupos (mín. 3). Lógica en `skills-logic.js` (global `SkillsLogic`), tests en `tests/skills.test.js` (rendimiento: mejor de 3 mediciones). No se registran fechas futuras.
+- Errores a evitar en UI: en móvil un `width` fijo en un hijo flex ensancha toda la página (usar `width:0; flex:1`); al redibujar un canvas que mide su contenedor, encogerlo antes de medir.
+- Revisión final aprobada: test de rendimiento con la mejor de 3 mediciones; el selector de dificultad hace de indicador; nota «XP de asignaturas eliminadas.» bajo «General» sin asignaturas; a 320 px el campo de grupo se queda estrecho (aceptado, la spec exige 375 px). Git lo gestiona el usuario.
+- `calcularRacha()` corregido: ya ignora fechas futuras (antes dejaba la racha en 0).
+- Spec 003 (pestañas) en **borrador**: `specs/003-pestanas/spec.md`. Hoy (racha+registro, siempre al entrar) / Progreso (mapa+habilidades) / Asignaturas / Historial; barra arriba; encabezado compacto (título + botón tema). Siguiente: aprobar/clarificar 003.
+- Skill `sdd` movida a `.agents/skills/sdd/SKILL.md` (description en una línea); ya se carga sola y los comandos `/sdd-*` la usan. Flujo: aprobación por fase, «Estado:», HU-x, EARS CUANDO/SI/MIENTRAS, >10 tareas → proponer dividir, implementar una tarea cada vez.
 - Para probar en DevTools sin perder datos: copiar `diarioEstudioSesiones` a una clave temporal y restaurarla al acabar.
 
 ## Pendientes / a vigilar
-- **Bug detectado (revisar antes de tocar racha):** `calcularRacha()` no filtra fechas futuras al construir `fechasUnicas`; si existe una sesión futura, `fechasUnicas[0]` será futura y la racha actual devuelve 0. `calcularMejorRacha()` sí filtra futuras. Corregir alineando `calcularRacha()` con la regla "fechas futuras no cuentan".
 - Confirmar/ajustar nombre exacto de "Empresa e iniciativa emprendedora" si hace falta.
 - Decidir si se versionan `.agents/skills/web-design-guidelines/` y `skills-lock.json` (árbol limpio ahora; confirmar intención).
 - Decidir si integrar `database` en `main` y/o hacer push (acción de git con impacto remoto: preguntar antes).
