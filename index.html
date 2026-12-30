@@ -10,14 +10,20 @@
   <div class="app">
     <header class="encabezado">
       <div class="encabezado-superior">
-        <p class="etiqueta">Tu espacio de aprendizaje</p>
-        <button type="button" id="boton-tema" class="boton-secundario boton-tema" aria-pressed="false">Modo oscuro</button>
+        <h1>Diario de Estudio</h1>
+        <button type="button" id="boton-tema" class="boton-secundario boton-tema" aria-pressed="false"><span class="tema-icono" aria-hidden="true">🌙</span><span class="tema-texto">Modo oscuro</span><span class="tema-nombre-movil sr-only">Modo oscuro</span></button>
       </div>
-      <h1>Diario de Estudio</h1>
-      <p class="subtitulo">Registra tus sesiones y mantén tu racha viva.</p>
     </header>
 
+    <div class="barra-pestanas" role="tablist" aria-label="Secciones del diario">
+      <button type="button" role="tab" id="pestana-hoy" class="pestana" aria-controls="panel-hoy" aria-selected="true" tabindex="0">Hoy</button>
+      <button type="button" role="tab" id="pestana-progreso" class="pestana" aria-controls="panel-progreso" aria-selected="false" tabindex="-1">Progreso</button>
+      <button type="button" role="tab" id="pestana-asignaturas" class="pestana" aria-controls="panel-asignaturas" aria-selected="false" tabindex="-1">Asignaturas</button>
+      <button type="button" role="tab" id="pestana-historial" class="pestana" aria-controls="panel-historial" aria-selected="false" tabindex="-1">Historial</button>
+    </div>
+
     <main class="contenido">
+      <div role="tabpanel" id="panel-hoy" class="panel" aria-labelledby="pestana-hoy">
       <div class="rejilla-principal">
       <section class="tarjeta tarjeta-racha" aria-labelledby="titulo-racha">
         <p class="racha-etiqueta" id="titulo-racha">Racha actual</p>
@@ -72,7 +78,9 @@
         </form>
       </section>
       </div>
+      </div>
 
+      <div role="tabpanel" id="panel-progreso" class="panel" aria-labelledby="pestana-progreso" hidden>
       <section class="tarjeta" aria-labelledby="titulo-actividad">
         <h2 id="titulo-actividad">Actividad reciente</h2>
         <div class="mapa-scroll">
@@ -110,7 +118,9 @@
         <ul id="lista-habilidades" class="lista-habilidades"></ul>
         <p id="habilidades-vacio" class="estado-vacio oculto">Añade asignaturas para empezar.</p>
       </section>
+      </div>
 
+      <div role="tabpanel" id="panel-asignaturas" class="panel" aria-labelledby="pestana-asignaturas" hidden>
       <section class="tarjeta" aria-labelledby="titulo-asignaturas">
         <div class="lista-cabecera">
           <h2 id="titulo-asignaturas">Mis asignaturas</h2>
@@ -132,7 +142,9 @@
         <p id="mensaje-asignaturas" class="mensaje-formulario" role="status" aria-live="polite"></p>
         <ul id="lista-asignaturas" class="lista-asignaturas"></ul>
       </section>
+      </div>
 
+      <div role="tabpanel" id="panel-historial" class="panel" aria-labelledby="pestana-historial" hidden>
       <section class="tarjeta" aria-labelledby="titulo-lista">
         <div class="lista-cabecera">
           <h2 id="titulo-lista">Mis sesiones</h2>
@@ -141,11 +153,13 @@
         <ul id="lista-sesiones" class="lista-sesiones" aria-live="polite"></ul>
         <p id="estado-vacio" class="estado-vacio">Todavía no hay sesiones. Registra la primera para empezar tu racha.</p>
       </section>
+      </div>
     </main>
   </div>
 
   <script src="heatmap-logic.js"></script>
   <script src="skills-logic.js"></script>
+  <script src="tabs-logic.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

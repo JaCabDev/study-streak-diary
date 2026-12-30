@@ -247,7 +247,10 @@ function limpiarMensajeAsignaturas() {
 function aplicarTema(tema) {
   const esOscuro = tema === "oscuro";
   document.body.classList.toggle("modo-oscuro", esOscuro);
-  botonTema.textContent = esOscuro ? "Modo claro" : "Modo oscuro";
+  // Pantalla ancha: texto que alterna. Móvil: solo el icono (el CSS elige qué
+  // se ve) y el nombre fijo «Modo oscuro» que ya está en el HTML (RF-4.3)
+  botonTema.querySelector(".tema-texto").textContent = esOscuro ? "Modo claro" : "Modo oscuro";
+  botonTema.querySelector(".tema-icono").textContent = esOscuro ? "☀️" : "🌙";
   botonTema.setAttribute("aria-pressed", String(esOscuro));
 }
 
@@ -962,18 +965,39 @@ function trazarPoligono(contexto, puntos) {
   contexto.closePath();
 }
 
+// Da al canvas del radar un tamaño en px de pantalla (nítido en pantallas densas)
+function ajustarTamanoRadar(tamano, escalaPantalla) {
+  radarCanvas.width = tamano * escalaPantalla;
+  radarCanvas.height = tamano * escalaPantalla;
+  radarCanvas.style.width = tamano + "px";
+  radarCanvas.style.height = tamano + "px";
+}
+
 function dibujarRadar(grupos) {
+  // Con «Progreso» oculto el contenedor mide 0: no tocamos el canvas y se
+  // redibuja al abrir la pestaña (spec 003, RF-2.5)
+  if (radarContenedor.clientWidth === 0) {
+    return;
+  }
+
   // El tamaño se adapta al ancho disponible (máximo 320 px).
   // Antes de medir encogemos el canvas: si no, el dibujo anterior ensancha el
   // contenedor y el radar nunca se haría más pequeño.
   radarCanvas.style.width = "0px";
   radarCanvas.style.height = "0px";
-  const tamano = Math.min(radarContenedor.clientWidth, 320);
+  let tamano = Math.min(radarContenedor.clientWidth, 320);
   const escalaPantalla = window.devicePixelRatio || 1;
-  radarCanvas.width = tamano * escalaPantalla;
-  radarCanvas.height = tamano * escalaPantalla;
-  radarCanvas.style.width = tamano + "px";
-  radarCanvas.style.height = tamano + "px";
+  ajustarTamanoRadar(tamano, escalaPantalla);
+
+  // Al crecer el canvas puede aparecer la barra de scroll y estrechar el
+  // contenedor. Si el ancho cambió, se ajusta al nuevo una sola vez (sin
+  // volver a encoger, que quitaría otra vez la barra) para no entrar en un
+  // bucle (ajuste aprobado en spec 003, T7).
+  const tamanoNuevo = Math.min(radarContenedor.clientWidth, 320);
+  if (tamanoNuevo !== tamano && tamanoNuevo > 0) {
+    tamano = tamanoNuevo;
+    ajustarTamanoRadar(tamano, escalaPantalla);
+  }
 
   const contexto = radarCanvas.getContext("2d");
   contexto.setTransform(escalaPantalla, 0, 0, escalaPantalla, 0, 0);
@@ -1279,6 +1303,53 @@ function iniciarLlama() {
 }
 
 // ---------------------
+// Pestañas (spec 003)
+// ---------------------
+
+const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+// Always starts on «Hoy» (index 0); it is never saved (RF-1.3, RF-1.4)
+let activeTabIndex = 0;
+// Heat map horizontal scroll saved when leaving «Progreso» (null = never opened)
+let heatmapScroll = null;
+const mapaScroll = document.querySelector(".mapa-scroll");
+
+function activateTab(index) {
+  // 1. Activating the tab that is already active does nothing (RF-2.1)
+  if (index === activeTabIndex) {
+    return;
+  }
+
+  // 2. Leaving «Progreso»: save the heat map scroll, because hiding the panel
+  //    resets it to 0 (RF-2.6). Only in memory, never in localStorage.
+  if (tabs[activeTabIndex].id === "pestana-progreso") {
+    heatmapScroll = { left: mapaScroll.scrollLeft, viewportWidth: window.innerWidth };
+  }
+
+  // 3. Mark the active tab and show only its panel (RF-1.2, RF-5.2, RF-5.7)
+  tabs.forEach(function (tab, i) {
+    const isActive = i === index;
+    tab.setAttribute("aria-selected", isActive ? "true" : "false");
+    tab.tabIndex = isActive ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !isActive;
+  });
+  activeTabIndex = index;
+
+  // 4. Entering «Progreso»: redraw the radar now that the panel is visible (RF-2.4)
+  if (tabs[index].id === "pestana-progreso") {
+    mostrarHabilidades();
+    // Restore the map scroll only if the window width did not change; the first
+    // time, or after a width change, it goes back to the left (RF-2.6).
+    // innerWidth includes the scrollbar, so the radar redraw does not change it.
+    const sameWidth = heatmapScroll !== null && heatmapScroll.viewportWidth === window.innerWidth;
+    mapaScroll.scrollLeft = sameWidth ? heatmapScroll.left : 0;
+  }
+
+  // 5. Back to the top, focus on the activated tab (RF-2.7)
+  window.scrollTo(0, 0);
+  tabs[index].focus();
+}
+
+// ---------------------
 // Inicio
 // ---------------------
 
@@ -1302,6 +1373,26 @@ function iniciar() {
     if (valor) {
       seleccionarAsignatura(valor);
       limpiarMensaje();
+    }
+  });
+
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener("click", function () {
+      activateTab(i);
+    });
+  });
+
+  // Arrows, Home and End move between tabs. Enter and Space already fire
+  // "click" on a <button>, so they are covered by the listener above (RF-5.5).
+  document.querySelector('[role="tablist"]').addEventListener("keydown", function (evento) {
+    const currentIndex = tabs.indexOf(evento.target);
+    if (currentIndex === -1) {
+      return;
+    }
+    const nextIndex = TabsLogic.getNextTabIndex(currentIndex, evento.key, tabs.length);
+    if (nextIndex >= 0) {
+      evento.preventDefault();
+      activateTab(nextIndex);
     }
   });
 
