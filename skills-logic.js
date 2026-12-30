@@ -1,12 +1,15 @@
 // Pure logic for the skills radar (spec 002).
 // No DOM, no localStorage, no system clock: "today" always comes as a parameter
 // in the format "YYYY-MM-DD" (local date).
-// Reuses the date and minutes validation from heatmap-logic.js.
-// Loaded in the browser with a classic <script> (after heatmap-logic.js) and in Node with require().
+// Reuses the valid-session rule and the days-in-a-row logic from
+// streak-logic.js (spec 004), which uses the date helpers of heatmap-logic.js.
+// Loaded in the browser with a classic <script> (after heatmap-logic.js and
+// streak-logic.js) and in Node with require().
 
 var SkillsLogic = (function () {
-  // In the browser HeatmapLogic is a global; in Node we load it with require()
-  var Heatmap = typeof HeatmapLogic !== "undefined" ? HeatmapLogic : require("./heatmap-logic.js");
+  // In the browser StreakLogic is a global (loaded before this file); in Node we
+  // load it with require(). It already uses heatmap-logic.js for the dates.
+  var Streak = typeof StreakLogic !== "undefined" ? StreakLogic : require("./streak-logic.js");
 
   var MAX_STREAK_MULTIPLIER = 2;
   var DIFFICULTY_MULTIPLIERS = { facil: 1, media: 1.5, dificil: 2 };
@@ -31,44 +34,22 @@ var SkillsLogic = (function () {
   // Valid sessions and streak of that day
   // ---------------------
 
-  // A session counts when its date is real, not after today, and its minutes are a whole number >= 0.
+  // A session counts when it follows the shared rule of spec 004: real date not
+  // after today and whole minutes >= 1 (0 minutes is not studying).
   function isValidSession(session, todayString) {
-    if (!session || typeof session !== "object") {
-      return false;
-    }
-    var date = Heatmap.normalizeDateString(session.fecha);
-    if (date === null || date > todayString) {
-      return false;
-    }
-    return Heatmap.isValidMinutes(session.minutos);
+    return Streak.isValidStudySession(session, todayString);
   }
 
   // Returns { "YYYY-MM-DD": streak of that day } using the days with at least one
   // valid session of any subject. Several sessions on the same day count as one day.
+  // The days in a row come from the shared logic in streak-logic.js (spec 004, RF-5.2).
   function buildStreakByDay(sessions, todayString) {
-    var streakByDay = {};
     if (!Array.isArray(sessions)) {
-      return streakByDay;
+      return {};
     }
-
-    // Unique valid days, oldest first
-    var seen = {};
-    var days = [];
-    for (var i = 0; i < sessions.length; i++) {
-      if (isValidSession(sessions[i], todayString) && !seen[sessions[i].fecha]) {
-        seen[sessions[i].fecha] = true;
-        days.push(sessions[i].fecha);
-      }
-    }
-    days.sort();
-
-    // If the previous day had a streak, this day continues it; if not, it starts at 1
-    for (var j = 0; j < days.length; j++) {
-      var previousDay = Heatmap.addLocalDays(days[j], -1);
-      streakByDay[days[j]] = streakByDay[previousDay] ? streakByDay[previousDay] + 1 : 1;
-    }
-
-    return streakByDay;
+    return Streak.getStreakByDay(sessions.filter(function (session) {
+      return isValidSession(session, todayString);
+    }));
   }
 
   // 1 + 0.1 per day of streak, never more than x2.
