@@ -38,7 +38,7 @@ Objetivo: motivar mostrando el progreso por áreas de estudio con sensación de 
 - **RF-1.1:** CUANDO el usuario añada una asignatura nueva, EL SISTEMA le pedirá elegir su dificultad (Fácil, Media o Difícil) junto al nombre, sin ninguna opción preseleccionada.
 - **RF-1.1b:** SI el usuario intenta añadir una asignatura sin haber elegido dificultad, ENTONCES EL SISTEMA no la añadirá y mostrará el mensaje «Elige la dificultad de la asignatura.».
 - **RF-1.2:** EL SISTEMA mostrará el indicador de la dificultad vigente (color + emoticono + texto o nombre accesible) junto a cada asignatura en «Mis asignaturas» y en los botones de asignaturas activas del formulario. El desplegable «Otros» no muestra indicador.
-- **RF-1.3:** SI una asignatura no tiene dificultad guardada (asignaturas precargadas o guardadas antes de esta funcionalidad) o la guardada no es Fácil, Media ni Difícil, ENTONCES EL SISTEMA la tratará como **Media**.
+- **RF-1.3:** SI una asignatura no tiene dificultad guardada (guardadas antes de esta funcionalidad y sin valor por defecto de RF-2.6) o la guardada no es Fácil, Media ni Difícil, ENTONCES EL SISTEMA la tratará como **Media**.
 - **RF-1.4:** EL SISTEMA ofrecerá en cada asignatura de «Mis asignaturas» un control para cambiar su dificultad entre las tres opciones.
 - **RF-1.4b:** CUANDO el usuario cambie la dificultad de una asignatura existente, EL SISTEMA guardará la nueva dificultad vigente, que se aplicará solo a las sesiones que se guarden a partir de ese momento.
 - **RF-1.5:** CUANDO el usuario cambie la dificultad de una asignatura, EL SISTEMA no modificará la XP de las sesiones ya guardadas.
@@ -49,6 +49,22 @@ Objetivo: motivar mostrando el progreso por áreas de estudio con sensación de 
 - **RF-2.3:** EL SISTEMA considerará el mismo grupo los nombres que solo se diferencien en mayúsculas/minúsculas o espacios al principio y al final (incluido «general» escrito a mano, que es el mismo grupo «General»), y mostrará el nombre tal como aparece en la primera asignatura de la lista que lo usa.
 - **RF-2.4:** CUANDO el usuario cambie el grupo de una asignatura, EL SISTEMA lo guardará y actualizará el radar y la lista de niveles sin recargar la página. El grupo no afecta a la XP.
 - **RF-2.5:** CUANDO el usuario quite una asignatura, EL SISTEMA olvidará su dificultad vigente y su grupo, pero no borrará sus sesiones.
+- **RF-2.6:** EL SISTEMA dará a las asignaturas precargadas un grupo y una dificultad por defecto:
+
+  | Asignatura | Grupo | Dificultad |
+  |---|---|---|
+  | Programación | Desarrollo | Difícil |
+  | Entornos de desarrollo | Desarrollo | Media |
+  | Lenguajes de marcas | Desarrollo | Media |
+  | Bases de datos | Sistemas y datos | Difícil |
+  | Sistemas informáticos | Sistemas y datos | Media |
+  | Digitalización | Transversales | Fácil |
+  | Sostenibilidad | Transversales | Fácil |
+  | Empresa e iniciativa emprendedora | Transversales | Fácil |
+  | Inglés | Idiomas | Media |
+  | Proyecto intermodular | Proyecto | Difícil |
+
+  Se aplica también a configuraciones ya guardadas, pero solo al dato que falte: SI una de estas asignaturas no tiene grupo guardado (o no tiene dificultad guardada), ENTONCES EL SISTEMA usará el valor por defecto; un grupo o dificultad que el usuario ya haya guardado (incluido un grupo vaciado a propósito) no se cambia. Como la dificultad no es retroactiva (RF-3.3), las sesiones ya guardadas no cambian su XP.
 
 ### RF-3: Experiencia (XP)
 - **RF-3.1:** EL SISTEMA calculará la XP de cada sesión válida como `minutos × multiplicador de dificultad de la sesión × multiplicador de racha`.

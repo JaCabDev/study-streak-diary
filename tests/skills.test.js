@@ -416,6 +416,37 @@ test("getRadarPoints no se sale del radio aunque el valor supere la escala", () 
   assertPoint(points[0], 100, 50);
 });
 
+// T20 — RF-2.6
+test("applyDefaultDetails rellena solo el grupo y la dificultad que falten", () => {
+  const defaults = {
+    "Programación": { dificultad: "dificil", grupo: "Desarrollo" },
+    "Inglés": { dificultad: "media", grupo: "Idiomas" },
+    "Bases de datos": { dificultad: "dificil", grupo: "Sistemas y datos" }
+  };
+  const config = {
+    asignaturas: ["Programación", "Inglés", "Bases de datos", "Física"],
+    detalles: {
+      "Inglés": { dificultad: "facil" },
+      "Bases de datos": { grupo: "" }
+    }
+  };
+  const original = JSON.stringify(config);
+
+  const result = S.applyDefaultDetails(config, defaults);
+
+  assert.deepEqual(result.detalles["Programación"], { dificultad: "dificil", grupo: "Desarrollo" });
+  assert.deepEqual(result.detalles["Inglés"], { dificultad: "facil", grupo: "Idiomas" });
+  assert.deepEqual(result.detalles["Bases de datos"], { grupo: "", dificultad: "dificil" });
+  assert.equal(result.detalles["Física"], undefined);
+  assert.deepEqual(result.asignaturas, config.asignaturas);
+  assert.equal(JSON.stringify(config), original, "no modifica la configuración recibida");
+});
+
+test("applyDefaultDetails acepta una configuración sin detalles", () => {
+  const result = S.applyDefaultDetails({ asignaturas: ["Inglés"] }, { "Inglés": { dificultad: "media", grupo: "Idiomas" } });
+  assert.deepEqual(result.detalles, { "Inglés": { dificultad: "media", grupo: "Idiomas" } });
+});
+
 // T13 — RNF-7
 test("buildSkillsModel calcula 1000 sesiones en menos de 100 ms", () => {
   const difficulties = ["facil", "media", "dificil"];
