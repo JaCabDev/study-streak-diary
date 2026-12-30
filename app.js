@@ -42,6 +42,7 @@ const contenedorOtros = document.getElementById("contenedor-otros");
 const selectOtros = document.getElementById("select-otros");
 const temaSeleccionado = document.getElementById("tema-seleccionado");
 const nuevaAsignatura = document.getElementById("nueva-asignatura");
+const nuevaDificultad = document.getElementById("nueva-dificultad");
 const botonAnadirAsignatura = document.getElementById("boton-anadir-asignatura");
 const mensajeAsignaturas = document.getElementById("mensaje-asignaturas");
 const listaAsignaturas = document.getElementById("lista-asignaturas");
@@ -49,6 +50,11 @@ const contadorAsignaturas = document.getElementById("contador-asignaturas");
 const mapaRejilla = document.getElementById("mapa-rejilla");
 const mapaMeses = document.getElementById("mapa-meses");
 const mapaDetalle = document.getElementById("mapa-detalle");
+const listaHabilidades = document.getElementById("lista-habilidades");
+const habilidadesVacio = document.getElementById("habilidades-vacio");
+const radarContenedor = document.getElementById("radar-contenedor");
+const radarCanvas = document.getElementById("radar-habilidades");
+const radarAviso = document.getElementById("radar-aviso");
 
 // ---------------------
 // Utilidades de fechas
@@ -112,6 +118,28 @@ function guardarSesiones(sesiones) {
 // Configuración de asignaturas
 // ---------------------
 
+// Cómo se muestra cada dificultad (los valores guardados son "facil", "media" y "dificil")
+const DIFICULTADES = {
+  facil: { emoji: "🟢", texto: "Fácil" },
+  media: { emoji: "🟡", texto: "Media" },
+  dificil: { emoji: "🔴", texto: "Difícil" }
+};
+
+// Dificultad vigente de una asignatura; si no tiene o no es válida, "media"
+function obtenerDificultad(configuracion, nombre) {
+  const detalle = configuracion.detalles[nombre];
+  return SkillsLogic.normalizeDifficulty(detalle ? detalle.dificultad : undefined);
+}
+
+function cambiarDificultad(nombre, dificultad) {
+  const configuracion = cargarConfiguracion();
+  const detalleAnterior = configuracion.detalles[nombre] || {};
+  // Copiamos lo que ya hubiera (por ejemplo, el grupo) y cambiamos solo la dificultad
+  configuracion.detalles[nombre] = Object.assign({}, detalleAnterior, { dificultad: dificultad });
+  guardarConfiguracion(configuracion);
+  renderizarAsignaturas();
+}
+
 function normalizarTexto(texto) {
   return texto.trim().toLowerCase();
 }
@@ -121,7 +149,7 @@ function cargarConfiguracion() {
 
   if (!datosGuardados) {
     // Primera vez: precargamos las asignaturas iniciales
-    const configuracionInicial = { asignaturas: ASIGNATURAS_INICIALES.slice() };
+    const configuracionInicial = { asignaturas: ASIGNATURAS_INICIALES.slice(), detalles: {} };
     guardarConfiguracion(configuracionInicial);
     return configuracionInicial;
   }
@@ -141,13 +169,26 @@ function cargarConfiguracion() {
         }
       }
 
-      return { asignaturas: asignaturasLimpias };
+      // "detalles" (dificultad y grupo) es opcional: las configuraciones antiguas no lo tienen.
+      // Solo conservamos los de asignaturas que siguen en la lista.
+      const detallesGuardados = configuracion.detalles;
+      const detallesLimpios = {};
+      if (detallesGuardados && typeof detallesGuardados === "object") {
+        for (let i = 0; i < asignaturasLimpias.length; i++) {
+          const nombre = asignaturasLimpias[i];
+          if (detallesGuardados[nombre] && typeof detallesGuardados[nombre] === "object") {
+            detallesLimpios[nombre] = detallesGuardados[nombre];
+          }
+        }
+      }
+
+      return { asignaturas: asignaturasLimpias, detalles: detallesLimpios };
     }
   } catch (error) {
     // Si hay un error, usamos la configuración inicial
   }
 
-  const configuracionInicial = { asignaturas: ASIGNATURAS_INICIALES.slice() };
+  const configuracionInicial = { asignaturas: ASIGNATURAS_INICIALES.slice(), detalles: {} };
   guardarConfiguracion(configuracionInicial);
   return configuracionInicial;
 }
@@ -208,6 +249,8 @@ function cambiarTema() {
   const nuevoTema = temaActual === "oscuro" ? "claro" : "oscuro";
   localStorage.setItem(CLAVE_TEMA, nuevoTema);
   aplicarTema(nuevoTema);
+  // El radar se dibuja con los colores del tema: hay que redibujarlo
+  mostrarHabilidades();
 }
 
 // ---------------------
@@ -219,13 +262,16 @@ function calcularRacha(sesiones) {
     return 0;
   }
 
-  // Nos quedamos con los días únicos que tienen al menos una sesión
+  const hoy = obtenerFechaLocal();
+
+  // Nos quedamos con los días únicos que tienen al menos una sesión.
+  // Las fechas futuras no cuentan (las fechas "AAAA-MM-DD" se comparan bien como texto).
   const fechasUnicas = [];
   const fechasVistas = {};
 
   for (let i = 0; i < sesiones.length; i++) {
     const fecha = sesiones[i].fecha;
-    if (fecha && !fechasVistas[fecha]) {
+    if (fecha && fecha <= hoy && !fechasVistas[fecha]) {
       fechasVistas[fecha] = true;
       fechasUnicas.push(fecha);
     }
@@ -234,7 +280,6 @@ function calcularRacha(sesiones) {
   // Ordenamos de más reciente a más antigua
   fechasUnicas.sort().reverse();
 
-  const hoy = obtenerFechaLocal();
   const ayer = sumarDias(hoy, -1);
   let fechaInicio = "";
 
@@ -434,7 +479,8 @@ function seleccionarAsignatura(nombre) {
 }
 
 function renderizarBotonesAsignaturas() {
-  const asignaturas = obtenerAsignaturas();
+  const configuracion = cargarConfiguracion();
+  const asignaturas = configuracion.asignaturas;
   const seleccionada = obtenerAsignaturaSeleccionada();
 
   botonesAsignaturas.innerHTML = "";
@@ -442,10 +488,12 @@ function renderizarBotonesAsignaturas() {
 
   for (let i = 0; i < maxBotones; i++) {
     const nombre = asignaturas[i];
+    const dificultad = DIFICULTADES[obtenerDificultad(configuracion, nombre)];
     const boton = document.createElement("button");
     boton.type = "button";
     boton.className = "boton-asignatura";
-    boton.textContent = nombre;
+    boton.textContent = dificultad.emoji + " " + nombre;
+    boton.setAttribute("aria-label", nombre + ", dificultad " + dificultad.texto.toLowerCase());
 
     if (nombre === seleccionada) {
       boton.classList.add("activa");
@@ -480,8 +528,59 @@ function renderizarBotonesAsignaturas() {
   actualizarTextoAsignaturaSeleccionada();
 }
 
+// Desplegable para cambiar la dificultad; muestra el emoticono y el texto de la vigente
+function crearSelectorDificultad(configuracion, nombre) {
+  const selector = document.createElement("select");
+  selector.className = "campo-select select-dificultad select-dificultad-item";
+  selector.setAttribute("aria-label", "Dificultad de " + nombre);
+
+  const claves = ["facil", "media", "dificil"];
+  for (let i = 0; i < claves.length; i++) {
+    const opcion = document.createElement("option");
+    opcion.value = claves[i];
+    opcion.textContent = DIFICULTADES[claves[i]].emoji + " " + DIFICULTADES[claves[i]].texto;
+    selector.appendChild(opcion);
+  }
+  selector.value = obtenerDificultad(configuracion, nombre);
+
+  selector.addEventListener("change", function () {
+    cambiarDificultad(nombre, selector.value);
+  });
+
+  return selector;
+}
+
+function cambiarGrupo(nombre, grupo) {
+  const configuracion = cargarConfiguracion();
+  const detalleAnterior = configuracion.detalles[nombre] || {};
+  // Copiamos lo que ya hubiera (por ejemplo, la dificultad) y cambiamos solo el grupo
+  configuracion.detalles[nombre] = Object.assign({}, detalleAnterior, { grupo: grupo.trim() });
+  guardarConfiguracion(configuracion);
+  renderizarAsignaturas();
+}
+
+// Campo de texto para el grupo; si se deja vacío, la asignatura va a "General"
+function crearCampoGrupo(configuracion, nombre) {
+  const campo = document.createElement("input");
+  campo.type = "text";
+  campo.className = "input-grupo";
+  campo.maxLength = 30;
+  campo.placeholder = "General";
+  campo.setAttribute("aria-label", "Grupo de " + nombre);
+  const detalle = configuracion.detalles[nombre];
+  campo.value = detalle && typeof detalle.grupo === "string" ? detalle.grupo : "";
+
+  // "change" salta al salir del campo o al pulsar Enter
+  campo.addEventListener("change", function () {
+    cambiarGrupo(nombre, campo.value);
+  });
+
+  return campo;
+}
+
 function renderizarListaAsignaturas() {
-  const asignaturas = obtenerAsignaturas();
+  const configuracion = cargarConfiguracion();
+  const asignaturas = configuracion.asignaturas;
   listaAsignaturas.innerHTML = "";
 
   if (asignaturas.length === 1) {
@@ -507,8 +606,14 @@ function renderizarListaAsignaturas() {
       quitarAsignatura(nombre);
     });
 
+    const controles = document.createElement("div");
+    controles.className = "asignatura-controles";
+    controles.appendChild(crearCampoGrupo(configuracion, nombre));
+    controles.appendChild(crearSelectorDificultad(configuracion, nombre));
+    controles.appendChild(botonQuitar);
+
     item.appendChild(texto);
-    item.appendChild(botonQuitar);
+    item.appendChild(controles);
     listaAsignaturas.appendChild(item);
   }
 }
@@ -516,6 +621,8 @@ function renderizarListaAsignaturas() {
 function renderizarAsignaturas() {
   renderizarBotonesAsignaturas();
   renderizarListaAsignaturas();
+  // Añadir, quitar o cambiar la dificultad de una asignatura también cambia la lista de habilidades
+  mostrarHabilidades();
 }
 
 function anadirAsignatura() {
@@ -539,9 +646,19 @@ function anadirAsignatura() {
     return;
   }
 
+  // La dificultad es obligatoria: no hay ninguna opción elegida por defecto
+  const dificultad = nuevaDificultad.value;
+  if (dificultad === "") {
+    mostrarMensajeAsignaturas("Elige la dificultad de la asignatura.", "error");
+    nuevaDificultad.focus();
+    return;
+  }
+
   configuracion.asignaturas.push(nombre);
+  configuracion.detalles[nombre] = { dificultad: dificultad };
   guardarConfiguracion(configuracion);
   nuevaAsignatura.value = "";
+  nuevaDificultad.value = "";
   mostrarMensajeAsignaturas("Asignatura añadida.", "exito");
   renderizarAsignaturas();
 }
@@ -558,6 +675,8 @@ function quitarAsignatura(nombre) {
   }
 
   configuracion.asignaturas = nuevasAsignaturas;
+  // Al quitar una asignatura olvidamos su dificultad y su grupo (sus sesiones no se borran)
+  delete configuracion.detalles[nombre];
   guardarConfiguracion(configuracion);
 
   // Si se quitó la asignatura seleccionada, limpiamos la selección
@@ -710,18 +829,262 @@ function mostrarMapaCalor(sesiones) {
   }
 }
 
+// ---------------------
+// Habilidades (los cálculos están en skills-logic.js)
+// ---------------------
+
+function crearFilaHabilidad(asignatura) {
+  const dificultad = DIFICULTADES[asignatura.difficulty];
+  const info = asignatura.info;
+
+  const item = document.createElement("li");
+  item.className = "habilidad-item";
+
+  const cabecera = document.createElement("div");
+  cabecera.className = "habilidad-cabecera";
+
+  const nombre = document.createElement("span");
+  nombre.className = "habilidad-nombre";
+  nombre.textContent = dificultad.emoji + " " + asignatura.name;
+  nombre.setAttribute("aria-label", asignatura.name + ", dificultad " + dificultad.texto.toLowerCase());
+
+  const datos = document.createElement("span");
+  datos.className = "habilidad-datos";
+  datos.textContent = "Nivel " + info.level + " · " + info.shownXp + " XP · faltan " + info.missingXp + " XP";
+
+  cabecera.appendChild(nombre);
+  cabecera.appendChild(datos);
+
+  // Barra de progreso hacia el siguiente nivel
+  const barra = document.createElement("progress");
+  barra.className = "habilidad-barra";
+  barra.max = 1;
+  barra.value = info.progress;
+  barra.setAttribute("aria-label", "Progreso de " + asignatura.name + " hacia el nivel " + (info.level + 1));
+
+  item.appendChild(cabecera);
+  item.appendChild(barra);
+  return item;
+}
+
+// Texto "Nivel N · X XP · faltan Y XP" de una asignatura o un grupo
+function textoNivel(info) {
+  return "Nivel " + info.level + " · " + info.shownXp + " XP · faltan " + info.missingXp + " XP";
+}
+
+// Bloque de un grupo: su nivel y barra, y dentro la lista de sus asignaturas
+function crearBloqueGrupo(grupo) {
+  const item = document.createElement("li");
+  item.className = "grupo-item";
+
+  const cabecera = document.createElement("div");
+  cabecera.className = "habilidad-cabecera";
+
+  const nombre = document.createElement("span");
+  nombre.className = "grupo-nombre";
+  nombre.textContent = grupo.name;
+
+  const datos = document.createElement("span");
+  datos.className = "habilidad-datos";
+  datos.textContent = textoNivel(grupo.info);
+
+  cabecera.appendChild(nombre);
+  cabecera.appendChild(datos);
+
+  const barra = document.createElement("progress");
+  barra.className = "habilidad-barra";
+  barra.max = 1;
+  barra.value = grupo.info.progress;
+  barra.setAttribute("aria-label", "Progreso del grupo " + grupo.name + " hacia el nivel " + (grupo.info.level + 1));
+
+  item.appendChild(cabecera);
+  item.appendChild(barra);
+
+  if (grupo.subjects.length > 0) {
+    const lista = document.createElement("ul");
+    lista.className = "lista-habilidades lista-habilidades-grupo";
+    for (let i = 0; i < grupo.subjects.length; i++) {
+      lista.appendChild(crearFilaHabilidad(grupo.subjects[i]));
+    }
+    item.appendChild(lista);
+  } else {
+    // "General" creado solo con la experiencia de asignaturas borradas
+    const nota = document.createElement("p");
+    nota.className = "grupo-nota";
+    nota.textContent = "XP de asignaturas eliminadas.";
+    item.appendChild(nota);
+  }
+
+  return item;
+}
+
+// Lee un color definido en styles.css, para que el radar cambie con el tema
+function colorDelTema(variable) {
+  return getComputedStyle(document.body).getPropertyValue(variable).trim();
+}
+
+// Recorta un texto con "…" hasta que quepa en el ancho indicado
+function recortarTexto(contexto, texto, anchoMaximo) {
+  if (contexto.measureText(texto).width <= anchoMaximo) {
+    return texto;
+  }
+  let recortado = texto;
+  while (recortado.length > 1 && contexto.measureText(recortado + "…").width > anchoMaximo) {
+    recortado = recortado.slice(0, -1);
+  }
+  return recortado + "…";
+}
+
+function trazarPoligono(contexto, puntos) {
+  contexto.beginPath();
+  for (let i = 0; i < puntos.length; i++) {
+    if (i === 0) {
+      contexto.moveTo(puntos[i].x, puntos[i].y);
+    } else {
+      contexto.lineTo(puntos[i].x, puntos[i].y);
+    }
+  }
+  contexto.closePath();
+}
+
+function dibujarRadar(grupos) {
+  // El tamaño se adapta al ancho disponible (máximo 320 px).
+  // Antes de medir encogemos el canvas: si no, el dibujo anterior ensancha el
+  // contenedor y el radar nunca se haría más pequeño.
+  radarCanvas.style.width = "0px";
+  radarCanvas.style.height = "0px";
+  const tamano = Math.min(radarContenedor.clientWidth, 320);
+  const escalaPantalla = window.devicePixelRatio || 1;
+  radarCanvas.width = tamano * escalaPantalla;
+  radarCanvas.height = tamano * escalaPantalla;
+  radarCanvas.style.width = tamano + "px";
+  radarCanvas.style.height = tamano + "px";
+
+  const contexto = radarCanvas.getContext("2d");
+  contexto.setTransform(escalaPantalla, 0, 0, escalaPantalla, 0, 0);
+  contexto.clearRect(0, 0, tamano, tamano);
+
+  const centro = tamano / 2;
+  // Espacio alrededor del radar para escribir los nombres de los grupos
+  const margenNombres = 70;
+  const separacionNombre = 10;
+  const radio = centro - margenNombres;
+  const escala = SkillsLogic.getRadarScale(grupos);
+  const numeroGrupos = grupos.length;
+
+  const colorLineas = colorDelTema("--borde");
+  const colorTexto = colorDelTema("--texto");
+  const colorRelleno = colorDelTema("--primario");
+
+  // Anillos: uno por cada nivel de la escala
+  contexto.lineWidth = 1;
+  contexto.strokeStyle = colorLineas;
+  for (let nivel = 1; nivel <= escala; nivel++) {
+    const valores = [];
+    for (let i = 0; i < numeroGrupos; i++) {
+      valores.push(nivel);
+    }
+    trazarPoligono(contexto, SkillsLogic.getRadarPoints(valores, escala, centro, centro, radio));
+    contexto.stroke();
+  }
+
+  // Ejes: del centro a cada punta
+  const bordes = SkillsLogic.getRadarPoints(grupos.map(function () { return escala; }), escala, centro, centro, radio);
+  for (let i = 0; i < bordes.length; i++) {
+    contexto.beginPath();
+    contexto.moveTo(centro, centro);
+    contexto.lineTo(bordes[i].x, bordes[i].y);
+    contexto.stroke();
+  }
+
+  // Polígono con el nivel (con progreso) de cada grupo
+  const niveles = grupos.map(function (grupo) { return grupo.info.levelWithProgress; });
+  const puntos = SkillsLogic.getRadarPoints(niveles, escala, centro, centro, radio);
+  trazarPoligono(contexto, puntos);
+  contexto.globalAlpha = 0.3;
+  contexto.fillStyle = colorRelleno;
+  contexto.fill();
+  contexto.globalAlpha = 1;
+  contexto.lineWidth = 2;
+  contexto.strokeStyle = colorRelleno;
+  contexto.stroke();
+
+  // Nombre de cada grupo junto a su punta
+  const posicionesNombres = SkillsLogic.getRadarPoints(grupos.map(function () { return escala; }), escala, centro, centro, radio + separacionNombre);
+  contexto.font = "12px system-ui, sans-serif";
+  contexto.fillStyle = colorTexto;
+  for (let i = 0; i < numeroGrupos; i++) {
+    const posicion = posicionesNombres[i];
+    if (posicion.x < centro - 1) {
+      contexto.textAlign = "right";
+    } else if (posicion.x > centro + 1) {
+      contexto.textAlign = "left";
+    } else {
+      contexto.textAlign = "center";
+    }
+    contexto.textBaseline = posicion.y < centro - 1 ? "bottom" : (posicion.y > centro + 1 ? "top" : "middle");
+    // Ancho libre hasta el borde del canvas (con 4 px de holgura)
+    let anchoMaximo;
+    if (contexto.textAlign === "left") {
+      anchoMaximo = tamano - posicion.x - 4;
+    } else if (contexto.textAlign === "right") {
+      anchoMaximo = posicion.x - 4;
+    } else {
+      anchoMaximo = tamano - 8;
+    }
+    contexto.fillText(recortarTexto(contexto, grupos[i].name, anchoMaximo), posicion.x, posicion.y);
+  }
+
+  // Resumen para lectores de pantalla (la lista de abajo tiene el detalle completo)
+  const resumen = grupos.map(function (grupo) { return grupo.name + " nivel " + grupo.info.level; }).join(", ");
+  radarCanvas.setAttribute("aria-label", "Radar de habilidades por grupo: " + resumen);
+}
+
+function mostrarHabilidades() {
+  const modelo = SkillsLogic.buildSkillsModel(cargarSesiones(), cargarConfiguracion(), obtenerFechaLocal());
+  listaHabilidades.innerHTML = "";
+
+  // Radar solo con 3 grupos o más; si no, aviso
+  if (modelo.showRadar) {
+    radarContenedor.classList.remove("oculto");
+    radarAviso.classList.add("oculto");
+    dibujarRadar(modelo.groups);
+  } else {
+    radarContenedor.classList.add("oculto");
+    radarAviso.classList.remove("oculto");
+  }
+
+  if (modelo.subjects.length === 0 && modelo.groups.length === 0) {
+    habilidadesVacio.classList.remove("oculto");
+    return;
+  }
+  habilidadesVacio.classList.add("oculto");
+
+  for (let i = 0; i < modelo.groups.length; i++) {
+    listaHabilidades.appendChild(crearBloqueGrupo(modelo.groups[i]));
+  }
+}
+
 function actualizarPantalla() {
   const sesiones = cargarSesiones();
   mostrarRacha(sesiones);
   mostrarMinutosSemana(sesiones);
   mostrarDiasEsteMes(sesiones);
   mostrarMapaCalor(sesiones);
+  mostrarHabilidades();
   mostrarSesiones(sesiones);
 }
 
 // ---------------------
 // Guardar sesión
 // ---------------------
+
+// Pone hoy en el campo fecha y no deja elegir días posteriores en el calendario
+function ponerFechaDeHoy() {
+  const hoy = obtenerFechaLocal();
+  campoFecha.value = hoy;
+  campoFecha.max = hoy;
+}
 
 function guardarNuevaSesion(evento) {
   evento.preventDefault();
@@ -739,6 +1102,13 @@ function guardarNuevaSesion(evento) {
     return;
   }
 
+  // Las fechas tienen formato AAAA-MM-DD, así que se pueden comparar como texto
+  if (fecha > obtenerFechaLocal()) {
+    mostrarMensaje("No puedes registrar sesiones en fechas futuras.", "error");
+    campoFecha.focus();
+    return;
+  }
+
   if (tema === "") {
     mostrarMensaje("Por favor, elige una asignatura.", "error");
     return;
@@ -750,12 +1120,14 @@ function guardarNuevaSesion(evento) {
     return;
   }
 
-  // Creamos la nueva sesión
+  // Creamos la nueva sesión. Guarda la dificultad que tiene ahora su asignatura,
+  // para que cambiarla más adelante no altere la experiencia ya ganada.
   const nuevaSesion = {
     id: Date.now(),
     fecha: fecha,
     tema: tema,
-    minutos: minutos
+    minutos: minutos,
+    dificultad: obtenerDificultad(cargarConfiguracion(), tema)
   };
 
   // La guardamos junto con las anteriores
@@ -765,7 +1137,7 @@ function guardarNuevaSesion(evento) {
 
   // Limpiamos el formulario y actualizamos la pantalla
   formulario.reset();
-  campoFecha.value = obtenerFechaLocal();
+  ponerFechaDeHoy();
   // Mantenemos la asignatura seleccionada para la próxima sesión
   campoTema.value = tema;
   renderizarBotonesAsignaturas();
@@ -899,7 +1271,7 @@ function iniciar() {
   aplicarTema(cargarTema());
   botonTema.addEventListener("click", cambiarTema);
 
-  campoFecha.value = obtenerFechaLocal();
+  ponerFechaDeHoy();
   formulario.addEventListener("submit", guardarNuevaSesion);
 
   botonAnadirAsignatura.addEventListener("click", anadirAsignatura);
@@ -921,6 +1293,9 @@ function iniciar() {
   renderizarAsignaturas();
   actualizarPantalla();
   iniciarLlama();
+
+  // Si cambia el ancho de la ventana, el radar se redibuja a su nuevo tamaño
+  window.addEventListener("resize", mostrarHabilidades);
 }
 
 iniciar();
